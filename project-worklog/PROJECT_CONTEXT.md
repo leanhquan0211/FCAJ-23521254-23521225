@@ -1,10 +1,10 @@
 # Bối cảnh dự án
 
-Mốc cập nhật nội dung: **13/11/2026**, thống nhất nhật ký ứng dụng, hạ tầng và kiểm thử tại **project-worklog/**; giữ các công việc ngày **04/11/2026 — Tuần 6 (02–08/11)** theo đúng ngày thực hiện. File này mô tả hệ thống hiện hành và phần còn lại; công việc theo ngày xem [WORKLOG.md](WORKLOG.md), quy tắc cộng tác xem [AI_RULE.md](AI_RULE.md), nơi đọc/cập nhật xem [README](README.md).
+Mốc cập nhật nội dung: **13/11/2026**. File này mô tả hệ thống hiện hành và phần còn lại; công việc theo ngày xem [WORKLOG.md](WORKLOG.md), quy tắc cộng tác xem [AI_RULE.md](AI_RULE.md), nơi đọc/cập nhật xem [README](README.md).
 
 ## 1. Mục tiêu và phạm vi
 
-Website đăng ký sự kiện có giới hạn số chỗ, dùng để kiểm chứng tính đúng dữ liệu, chống gửi lặp, tranh chỗ và tải tăng. “Mua vé” hiện là đặt chỗ và nhận mã xác nhận, chưa thanh toán. Phát triển/kiểm thử local trước, sau đó dự kiến triển khai AWS để trình diễn hệ thống serverless trong doanh nghiệp.
+Website đăng ký sự kiện có giới hạn số chỗ, dùng để kiểm chứng tính đúng dữ liệu, chống gửi lặp, tranh chỗ và tải tăng. “Mua vé” hiện là đặt chỗ và nhận mã xác nhận, chưa thanh toán. Ứng dụng phát triển và kiểm thử local, đồng thời đã có các lượt triển khai và kiểm thử AWS để trình diễn hệ thống serverless.
 
 Nền đã có trước đợt quản trị 16/10: prototype React, API đọc/đăng ký, DynamoDB transaction và tích hợp frontend/backend. Không tự tính lại phần nền thành công việc mới của các ngày sau. Phạm vi triển khai hiện gồm **User và Admin**, chưa có Organizer đa đơn vị, OTP/xác minh email, khôi phục mật khẩu, gửi email hoặc thanh toán.
 
@@ -28,11 +28,11 @@ flowchart LR
     Repository --> MainDB[(DynamoDB Local - bảng ứng dụng)]
     MainDB --> Volume[Volume giữ dữ liệu]
     Dashboard[Dashboard kiểm thử riêng] --> Runner[Runner / k6]
-    Runner -.->|Adapter cần đồng bộ| TestAPI[SAM API test riêng]
+    Runner --> TestAPI[SAM API test riêng]
     TestAPI --> TestDB[(Bảng test theo lượt)]
 ```
 
-Frontend hiển thị/gọi HTTP; handler nhận request và trả response; service xử lý nghiệp vụ; repository đọc/ghi DB. Bộ kiểm thử tải tách khỏi UI sản phẩm; đã hợp nhất mã nguồn nhưng chưa đồng bộ adapter với contract hiện tại.
+Frontend hiển thị/gọi HTTP; handler nhận request và trả response; service xử lý nghiệp vụ; repository đọc/ghi DB. Bộ kiểm thử tải tách khỏi UI sản phẩm; adapter đã được cập nhật cho API 4.1 và hỗ trợ AWS như mô tả tại mục 8.
 
 | Thành phần | Địa chỉ / cấu hình |
 | --- | --- |
@@ -53,7 +53,7 @@ Frontend hiển thị/gọi HTTP; handler nhận request và trả response; ser
 - Backend dùng giờ server để kiểm salesOpenAt, trạng thái mở, số chỗ và thời điểm diễn ra. Dữ liệu legacy thiếu userId được giữ, không tự gán owner theo email trùng.
 - Sửa User kiểm email duy nhất và version; vé cũ giữ thông tin lúc đăng ký. Xóa User khóa truy cập trước, hủy vé và trả chỗ một lần cho event còn hoạt động, giữ dữ liệu người khác.
 - Xóa event chỉ dọn vé/ghi danh/idempotency của event, giữ tài khoản và event khác. DELETE User/event dọn theo lô, có thể trả 202 để tiếp tục; không mở khóa hoặc coi là hoàn tất khi chưa xong.
-- Init mặc định chỉ tạo bảng nếu thiếu. Demo có ghế giả đã dùng nhưng không có vé tương ứng; không dùng số đó làm số người thật. Không seed đè, reset remainingSeats, xóa volume hoặc ghi test vào bảng ứng dụng.
+- Init mặc định chỉ tạo bảng nếu thiếu. Demo có ghế giả đã dùng nhưng không có vé tương ứng; không dùng số đó làm số người thật. Không seed đè, reset remainingSeats hoặc xóa volume. Test ghi local dùng bảng riêng; phạm vi test AWS có điều kiện được mô tả tại mục 8.
 
 Nguồn chi tiết: [API contract 4.1](../docs/api-contract.md), [data model](../docs/data-model.md), [security](../docs/security.md). Các file này là chuẩn để sửa code/viết assertion, không sao chép schema dài vào nhật ký.
 
@@ -99,7 +99,7 @@ Kế hoạch được chốt ngày **30/10/2026** tại [aws-deployment-plan.md]
 
 **Công cụ — mốc setup 30/10:** AWS CLI 2.39.2, Terraform 1.17.1, Node 24.14.0, npm 11.9.0, SAM 1.167.0, Docker Linux 29.4.3, Compose 5.1.4; frontend build và SAM Python 3.13/x86_64 container build đã thành công. Lệnh và kết quả theo mốc nằm trong [aws-environment-setup.md](../docs/aws-environment-setup.md).
 
-**Các điểm kỹ thuật còn lại:** rà Origin/CORS đang cho phép wildcard theo mục tiêu giới hạn Origin trong kế hoạch, đóng gói dependency Lambda và cấu hình IAM cho lần triển khai tiếp theo. Npm audit ở mốc kiểm tra trước có 4 mục (1 low, 3 high) qua shadcn/registry/zod/deepmerge, chưa có bằng chứng xử lý; không tự dùng audit fix --force. Đồng bộ bộ kiểm thử tải trước khi chạy AWS và ghi số đo thực tế cho chi phí/scaling.
+**Các điểm kỹ thuật còn lại:** rà Origin/CORS đang cho phép wildcard theo mục tiêu giới hạn Origin trong kế hoạch, đóng gói dependency Lambda và cấu hình IAM cho lần triển khai tiếp theo. Npm audit ở mốc kiểm tra trước có 4 mục (1 low, 3 high) qua shadcn/registry/zod/deepmerge, chưa có bằng chứng xử lý; không tự dùng audit fix --force. Tiếp tục đối chiếu kết quả tải AWS với metric và chi phí thực tế theo phạm vi đã chốt.
 
 Phạm vi kế hoạch đã chốt không cần xin duyệt lại; chỉ triển khai trong phạm vi được yêu cầu. Dự kiến kết thúc sử dụng AWS cho dự án sau **12/2026**; quản lý cả log/tài nguyên phụ và giữ dữ liệu cần thiết khi thu hồi, không tự đóng tài khoản hoặc xóa tài nguyên ngoài dự án. Chi phí đã sử dụng vẫn được tính, billing có độ trễ.
 

@@ -235,43 +235,17 @@ Các nguồn dưới đây là tài liệu chính thức do **AWS** và **HashiC
 - [Thiết kế giao diện](../frontend/DESIGN.md) và [lưu tùy chọn giao diện](../frontend/src/lib/appearance-preferences.ts): phần frontend được tích hợp và kiểm tra build/lint.
 - Xác nhận ngày **11/11/2026** về kết quả ngày **04/11/2026**: đã tạo IAM chuyên dụng, triển khai thử lên AWS và dùng Terraform thu hồi toàn bộ tài nguyên đã triển khai trong lần thử.
 
-## 13/11/2026 — Tuần 7 (Giám sát CloudWatch và kiểm thử AWS)
+## 13/11/2026 — Tuần 7 (09–15/11)
 
 ### Công việc chính
 
-| Hạng mục | Trước triển khai | Kết quả |
+| Hạng mục | Trước cập nhật | Kết quả sau cập nhật |
 | --- | --- | --- |
 | Thiết kế Dashboard giám sát | Chưa có dashboard trực quan, cần dùng AWS CLI hoặc vào từng service riêng lẻ | Thiết kế CloudWatch Dashboard (`fcaj-event-workshop-dashboard`) thân thiện với sinh viên/người dùng phổ thông: 3 widget chỉ số chính (Tổng lượt gọi, Số lỗi, Tốc độ phản hồi ms); 3 biểu đồ chuỗi thời gian (Thời gian xử lý Lambda, Lưu lượng API Gateway theo mã lỗi 4xx/5xx, Đơn vị đọc/ghi DynamoDB); 1 bảng nhật ký lỗi tự động lọc log qua CloudWatch Logs Insights. |
 | Tự động hóa cảnh báo (Alarms) | Chưa có cảnh báo khi hệ thống gặp sự cố | Khởi tạo 2 CloudWatch Metric Alarms tự động: cảnh báo khi Backend phát sinh lỗi $\ge 1$ lỗi / 5 phút (`fcaj-event-workshop-lambda-errors`) và cảnh báo khi độ trễ trung bình $\ge 3000\text{ ms}$ (`fcaj-event-workshop-lambda-high-latency`). Trạng thái tự đánh giá `OK`. |
 | Mã hóa hạ tầng Terraform | Chưa có cấu hình CloudWatch trong `infra/` | Viết mới `infra/cloudwatch.tf`, cập nhật `infra/outputs.tf` xuất ra tên Dashboard và đường link trực tiếp truy cập trên AWS Console (`cloudwatch_dashboard_url`). Chi phí thực tế và điều kiện ưu đãi của tài khoản chưa được phiên rà soát xác minh. |
 | Triển khai & Kiểm thử thực tế | Chưa kết nối metrics với lưu lượng thực | Chạy `terraform apply` thành công toàn bộ hạ tầng. Kiểm thử gọi API `/health`, đăng ký tài khoản mới và đăng nhập. Kiểm tra dữ liệu metrics thực tế ghi nhận qua AWS CLI `aws cloudwatch get-metric-data`. |
 | Quy trình thu hồi (Teardown) | Cần kiểm tra CloudWatch Dashboards & Alarms | Rà code sau cập nhật ngày 13/11: `infra/verify_cleanup.ps1` có kiểm tra log group, chưa thấy kiểm tra dashboard hoặc alarm; cần bổ sung hoặc kiểm tra riêng khi thu hồi. |
-
-### Kiểm tra và bằng chứng
-
-- Kiểm tra cú pháp và validate Terraform: `terraform validate` và `terraform fmt` đạt chuẩn.
-- Bằng chứng triển khai CloudWatch:
-  - Dashboard ARN: `arn:aws:cloudwatch::059898286806:dashboard/fcaj-event-workshop-dashboard`
-  - Lambda Errors Alarm: `arn:aws:cloudwatch:us-east-1:059898286806:alarm:fcaj-event-workshop-lambda-errors` (Trạng thái: `OK`)
-  - Lambda Latency Alarm: `arn:aws:cloudwatch:us-east-1:059898286806:alarm:fcaj-event-workshop-lambda-high-latency` (Trạng thái: `OK`)
-- Bằng chứng ghi nhận dữ liệu: Gọi API đăng ký/đăng nhập sinh ra các data points Invocations và Duration hiển thị trực tiếp trên Dashboard.
-- Rà soát bổ sung trong phiên ngày 13/11: người dùng xác nhận IAM user đã đăng nhập Console; chưa xác nhận mở dashboard hay quyền CloudWatch. Nhật ký triển khai và metric ở trên là báo cáo đã có, chưa được phiên này kiểm chứng trực tiếp trên AWS; trạng thái `OK` chưa chứng minh alarm đã kích hoạt. Hai alarm trong code chưa khai báo hành động SNS.
-- Tổng hợp danh mục test chức năng, dữ liệu, bảo mật, CloudWatch và tải theo thông tin trước khi nhận bản cập nhật mới: các bài 100/200, 100/10, 100/1 chưa có bằng chứng đạt. Sau đó main bổ sung Test Lab API 4.1/AWS và kết quả thử mới, chi tiết ở mục mở rộng bên dưới; đánh giá adapter cũ không còn là trạng thái hiện hành. Đã chuẩn bị prompt tự chứa thông tin kiến trúc để tạo sơ đồ draw.io chỉnh sửa được, không có tiêu đề; chưa tạo sơ đồ.
-- Không chạy test, gọi AWS hay thay đổi hạ tầng trong lượt rà soát này. Chi tiết trạng thái và điều kiện test xem [PROJECT_CONTEXT](PROJECT_CONTEXT.md).
-
-### Tài liệu tham khảo
-
-- [AWS — Amazon CloudWatch Dashboards](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Dashboards.html): hướng dẫn cấu hình widget, single-value number và biểu đồ thời gian.
-- [AWS — Using CloudWatch Alarms](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/AlarmThatSendsEmail.html): hướng dẫn tạo cảnh báo theo ngưỡng số lỗi và độ trễ.
-- [AWS — CloudWatch Logs Insights Query Syntax](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CWL_AnalyzeLogData-insights.html): cú pháp truy vấn lọc log lỗi tự động hiển thị lên dashboard widget.
-- [AWS — IAM users and credentials](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_users.html), [quản lý mật khẩu IAM user](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_passwords_admin-change-user.html) và [đăng nhập IAM user](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_users_sign-in.html): đối chiếu access key với mật khẩu Console và hướng dẫn đăng nhập trong phiên rà soát.
-- [AWS — CloudWatchReadOnlyAccess](https://docs.aws.amazon.com/aws-managed-policy/latest/reference/CloudWatchReadOnlyAccess.html) và [quyền CloudWatch](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/permissions-reference-cw.html): tham khảo phương án quyền đọc dashboard; chưa xác nhận hay cấp policy trong phiên.
-
-
-### Mở rộng Test Lab từ local API 3.0 sang AWS API 4.1
-
-| Hạng mục | Trước | Kết quả |
-| --- | --- | --- |
 | Kết nối và contract | Runner chỉ nhận HTTP loopback, adapter 3.0/cookie cũ | Adapter 4.1, cookie event_session, login identifier/password; nhận HTTPS /api trên CloudFront, kiểm chính xác hostname/bảng/Lambda ARN. |
 | Đồng bộ triển khai | URL mẫu cố định, dễ cũ sau destroy/apply | Đọc tọa độ công khai từ Terraform state gốc mỗi lần khởi động; state thiếu thì dừng. Preflight health/SDK, kiểm hash và LastModified Lambda trước/sau bài đo. |
 | Môi trường và dữ liệu | Đề xuất nháp tách stack test | Phạm vi đã chốt là kiểm thử trên chính hạ tầng ứng dụng hiện tại, dùng event/User test có manifest theo run; không tạo stack song song, không reset bảng hoặc ghế có sẵn. |
@@ -283,8 +257,14 @@ Các nguồn dưới đây là tài liệu chính thức do **AWS** và **HashiC
 | Trực quan luồng | Chưa có sơ đồ hoạt động | SVG k6 → CloudFront → API Gateway → Lambda → DynamoDB, tuyến runner chuẩn bị/audit; sáng theo tiến độ polling, dừng khi kết thúc/mất kết nối, hỗ trợ reduced motion/mobile. Ghi rõ không phải trace từng request. |
 | Cleanup | Cleanup bảng local riêng | Thêm xem kế hoạch và xóa đúng event/User sở hữu qua API versioned, tiếp tục202 có giới hạn; giữ User pool. Pending response/đổi môi trường/chủ sở hữu chặn dọn. Chưa chạy cleanup AWS thật. |
 
-### Kiểm tra và kết quả Test Lab
+### Kiểm tra và kết quả
 
+- Kiểm tra cú pháp và validate Terraform: `terraform validate` và `terraform fmt` đạt chuẩn.
+- Nhật ký triển khai ghi nhận dashboard và hai alarm Errors/Duration; trạng thái alarm khi quan sát là `OK`.
+- Bằng chứng ghi nhận dữ liệu: Gọi API đăng ký/đăng nhập sinh ra các data points Invocations và Duration hiển thị trực tiếp trên Dashboard.
+- Rà soát bổ sung trong phiên ngày 13/11: người dùng xác nhận IAM user đã đăng nhập Console; chưa xác nhận mở dashboard hay quyền CloudWatch. Nhật ký triển khai và metric ở trên là báo cáo đã có, chưa được phiên này kiểm chứng trực tiếp trên AWS; trạng thái `OK` chưa chứng minh alarm đã kích hoạt. Hai alarm trong code chưa khai báo hành động SNS.
+- Tổng hợp các nội dung test chức năng, dữ liệu, bảo mật, CloudWatch và tải; chưa thấy bằng chứng đạt các bài đặt vé 100/200, 100/10, 100/1. Đã chuẩn bị nội dung phục vụ vẽ kiến trúc draw.io; chưa tạo sơ đồ.
+- Không chạy test, gọi AWS hay thay đổi hạ tầng trong lượt rà soát này. Chi tiết trạng thái và điều kiện test xem [PROJECT_CONTEXT](PROJECT_CONTEXT.md).
 - Kiểm tra cuối trước hợp nhất: **48 unit test đạt**; k6 2.3.0 inspect đã đạt, smoke k6 thật gửi 4 request tới HTTP stub localhost đạt. Dashboard TypeScript/Vite build và Oxlint đạt; diff whitespace đạt. Không chạy lại tải AWS trong bước rà soát/hợp nhất.
 - Chromium dùng response fixture chặn tại trình duyệt: 320/375/414/768/1280px không tràn ngang, chọn preset không tự chạy, khóa ghi, sơ đồ preview/preparing/running/failed/stopped/disconnected và reduced motion đạt, không có uncaught exception. Đây không phải dữ liệu nghiệm thu tải AWS.
 - Preflight AWS thật đã đọc health4.1, đúng bảng/Lambda, hash triển khai; DescribeTable/Scan giới hạn để kiểm quyền audit đạt. Không xuất record, credential, cookie hoặc mật khẩu vào nhật ký/Git.
@@ -305,7 +285,7 @@ Các nguồn dưới đây là tài liệu chính thức do **AWS** và **HashiC
 | 9e32825120184999bab6f449 | 15 người / 1 vé | Không đạt: 1 vé, 11 hết vé, 5 HTTP5xx tính trên cả GET/POST; audit đạt, dùng lại15 User, tạo mới0. |
 | 3745be907f8c459f91e0a7ed | Ramp đọc 110 người | Không đạt: 5.720 request, có30 HTTP5xx. Chưa đối chiếu nguyên nhân riêng của lượt này. |
 
-### Chẩn đoán và giới hạn còn lại
+**Chẩn đoán và giới hạn:**
 
 - GetAccountSettings và Service Quotas xác nhận Lambda concurrency tài khoản us-east-1 là **10**, Adjustable=true, function không đặt reserved concurrency. Người dùng quyết định giữ mức10; không gửi yêu cầu tăng quota hoặc bật Provisioned Concurrency.
 - Bài500: CloudWatch các phút đo concurrency Maximum10, tổng Throttles13.087, LambdaErrors0; đếm log Database unavailable trong đúng khoảng đo là0. Số theo phút có thể gồm truy cập ngoài run, không đòi trùng hoàn toàn với13.084 HTTP503 phía k6. Bằng chứng cho thấy nút giới hạn Lambda; trần gọi đồng bộ theo quota là100 request/giây, không phải throughput được bảo đảm.
@@ -313,16 +293,49 @@ Các nguồn dưới đây là tài liệu chính thức do **AWS** và **HashiC
 - Chưa xác nhận hệ thống phục vụ ổn định500người hoặc đủ toàn bộ tiêu chí autoscaling. Không giảm tải/bỏ lỗi để đổi report thất bại thành đạt. Pool chỉ tái sử dụng tài khoản, không nâng năng lực hạ tầng.
 - Report/raw metric/pool/browser profile giữ local tại tests/results và gitignore. Pool mã hóa phụ thuộc Windows user; chưa hỗ trợ kho bí mật đa máy. Không đưa mật khẩu Admin/User, session hoặc raw Terraform state vào Git. Dữ liệu thử AWS được giữ để đối chiếu, chưa tự dọn tài nguyên.
 
-### Tài liệu tham khảo cho phần kiểm thử
+### Tài liệu tham khảo
 
+- [AWS — Amazon CloudWatch Dashboards](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Dashboards.html): hướng dẫn cấu hình widget, single-value number và biểu đồ thời gian.
+- [AWS — Using CloudWatch Alarms](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/AlarmThatSendsEmail.html): hướng dẫn tạo cảnh báo theo ngưỡng số lỗi và độ trễ.
+- [AWS — CloudWatch Logs Insights Query Syntax](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CWL_AnalyzeLogData-insights.html): cú pháp truy vấn lọc log lỗi tự động hiển thị lên dashboard widget.
+- [AWS — IAM users and credentials](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_users.html), [quản lý mật khẩu IAM user](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_passwords_admin-change-user.html) và [đăng nhập IAM user](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_users_sign-in.html): đối chiếu access key với mật khẩu Console và hướng dẫn đăng nhập trong phiên rà soát.
+- [AWS — CloudWatchReadOnlyAccess](https://docs.aws.amazon.com/aws-managed-policy/latest/reference/CloudWatchReadOnlyAccess.html) và [quyền CloudWatch](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/permissions-reference-cw.html): tham khảo phương án quyền đọc dashboard; chưa xác nhận hay cấp policy trong phiên.
 - [AWS — Monitoring concurrency](https://docs.aws.amazon.com/lambda/latest/dg/monitoring-concurrency.html): đọc ConcurrentExecutions Maximum theo phút, phân biệt concurrency với số môi trường giữ ấm.
 - [AWS — Types of Lambda metrics](https://docs.aws.amazon.com/lambda/latest/dg/monitoring-metrics-types.html): phân biệt Invocations, Errors, Throttles và Duration; áp dụng chẩn đoán bài500/20người.
 - [AWS — Understanding Lambda scaling](https://docs.aws.amazon.com/lambda/latest/dg/lambda-concurrency.html): quota tài khoản và giới hạn gọi đồng bộ, phân biệt reserved/provisioned concurrency.
 - [AWS — Requesting a quota increase](https://docs.aws.amazon.com/servicequotas/latest/userguide/request-quota-increase.html): hướng dẫn người dùng xem/yêu cầu quota; chưa gửi yêu cầu tăng trong đợt này.
 - [Grafana — Ramping VUs](https://grafana.com/docs/k6/latest/using-k6/scenarios/executors/ramping-vus/): lịch tăng/giữ/giảm và graceful ramp-down, không coi VU bằng request/giây.
 
-### Minh chứng phần kiểm thử
+### Minh chứng thực hiện
 
+- [Cấu hình CloudWatch](../infra/cloudwatch.tf), [outputs](../infra/outputs.tf) và [script kiểm kê](../infra/verify_cleanup.ps1): khai báo dashboard, alarm và phạm vi kiểm kê.
 - [Kế hoạch hiện hành](../tests/AWS-TEST-PLAN.md), [hướng dẫn runner](../tests/runner/README.md), [thiết kế dashboard](../tests/dashboard/DESIGN.md), [bootstrap](../tests/start-aws.ps1) và [guard](../tests/load/config.py).
 - [Fixture](../tests/load/fixtures.py), [pool mã hóa](../tests/load/account_pool.py), [audit](../tests/load/audit.py), [cleanup](../tests/load/cleanup.py), [CloudWatch](../tests/load/cloud_metrics.py), [sơ đồ](../tests/dashboard/src/FlowDiagram.tsx), [unit regression](../tests/runner/test_aws.py) và [browser fixture](../tests/dashboard/check-ui.mjs).
 - Report và metric gốc theo runId nằm tại tests/results trong máy kiểm thử; không commit các tệp đó. Bảng trên là tổng hợp đã đọc trực tiếp, không thay raw evidence khi cần phân tích sâu.
+
+## 20/11/2026 — Tuần 8 (16–22/11)
+
+### Công việc chính
+
+| Hạng mục | Trước thực hiện | Kết quả |
+| --- | --- | --- |
+| Tìm hiểu AWS ECS Gateway | Chưa có nội dung chia sẻ về tính năng này | Đối chiếu AWS News Blog với Amazon ECS Developer Guide; tổng hợp khái niệm, luồng sử dụng, lợi ích và giới hạn để giải thích cho người mới. Nội dung ghi rõ đây là phần tìm hiểu tài liệu, chưa triển khai ECS Gateway. |
+| Bài chia sẻ kiến thức | Chưa có bài ECS Gateway trong danh mục bài đã đăng | Hoàn thiện bài viết tiếng Việt và tiếng Anh về ECS Gateway, kèm sơ đồ minh họa và nguồn AWS chính thức. Mục `3.1-Blog1` trong `3-BlogsPosted` ghi bài được đăng lên AWS Study Group VN ngày 20/11/2026; trang danh sách và trang bài viết đã được cập nhật. |
+
+### Kiểm tra và giới hạn bằng chứng
+
+- Đọc nhật ký công việc ngày 20/11 và đối chiếu thư mục `content/3-BlogsPosted`: mục `3.1-Blog1` có nội dung hai ngôn ngữ, liên kết ảnh sơ đồ, nguồn tham khảo và ngày đăng 20/11/2026. Danh mục hiện có ba mục; bài ECS Gateway được thêm làm mục Blog 1.
+- Thư mục Storage có `ECS-Gateway.png` và `ECS-Gateway.pdf`; site có ảnh PNG/SVG tương ứng. Vì vậy trạng thái “chưa xuất PNG” trong bảng việc còn lại của nhật ký chi tiết không còn khớp với các tệp hiện có. Chưa tìm thấy file nguồn `.drawio` trong Storage hoặc cây thư mục kỳ thực tập đã rà soát.
+- Hồ sơ mục 3.1 xác nhận bài đã đăng, nhưng lượt rà soát này không truy cập Facebook để kiểm tra bài đăng trực tiếp. Không có triển khai hoặc kiểm thử ECS Gateway trên AWS trong công việc được ghi nhận hôm nay.
+
+### Tài liệu tham khảo
+
+- [AWS News Blog — Introducing Amazon ECS Gateway](https://aws.amazon.com/blogs/aws/introducing-amazon-ecs-gateway-a-fully-managed-ingress-solution-for-ecs-services/): giới thiệu mục đích, cách dùng và hành vi quản lý ingress của ECS Gateway.
+- [Amazon ECS Developer Guide — Amazon ECS Gateway](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/gateway-overview.html): đối chiếu khái niệm, giới hạn và điều kiện sử dụng trước khi hoàn thiện bài.
+- [AWS Architecture Icons](https://aws.amazon.com/architecture/icons/) và [AWS Networking Best Practices — Conventions](https://aws.github.io/aws-networking-best-practices/community/conventions/): tham khảo khi hoàn thiện sơ đồ minh họa.
+
+### Minh chứng thực hiện
+
+- Nhật ký công việc và bản nội dung: `D:\You Are Here\HK_VII\FCAJ - Internship\Report Template\Storage\nhat-ky-cong-viec-ecs-gateway.md`.
+- Bài và danh mục đã cập nhật: `content/3-BlogsPosted/3.1-Blog1/` và `content/3-BlogsPosted/_index.vi.md` trong site báo cáo thực tập.
+- Ảnh sơ đồ: `D:\You Are Here\HK_VII\FCAJ - Internship\Report Template\Storage\ECS-Gateway.png`; site có bản PNG/SVG tại `static/images/ecs-gateway.*`.

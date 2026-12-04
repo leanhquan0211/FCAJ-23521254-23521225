@@ -82,6 +82,6 @@ Không viết lại toàn bộ bối cảnh dự án trong từng handoff; dẫn
 
 - Làm trên nhánh phuc theo [git-workflow.md](../docs/git-workflow.md). Cùng nhánh không có nghĩa sửa đồng thời cùng folder/file an toàn; kiểm tra thay đổi cửa sổ khác, không reset/clean/discard/force-push để lấy bản mới.
 - App và test lab có trách nhiệm riêng; thống nhất contract/data model trước thay đổi ảnh hưởng bên kia. Gộp Git không chứng minh đã tích hợp chức năng.
-- Kiểm thử ghi dùng bảng riêng có prefix test; không reset/seed đè bảng ứng dụng, tự gán owner legacy theo email hoặc xóa Docker volume giữ dữ liệu.
+- Kiểm thử ghi local dùng bảng riêng có prefix test. Với AWS, phạm vi được chốt ngày 13/11 là dùng hạ tầng ứng dụng hiện tại với User/sự kiện test và manifest theo lượt, theo [kế hoạch test AWS](../tests/AWS-TEST-PLAN.md); không suy rộng sang dữ liệu khác hoặc môi trường khác. Không reset/seed đè bảng ứng dụng, tự gán owner legacy theo email hoặc xóa Docker volume giữ dữ liệu.
 - Không dừng tiến trình chỉ vì kết phiên chat. Chỉ dừng/dọn khi được yêu cầu; xác minh đúng process/container và giữ dữ liệu cần dùng lại.
 - Tách cấu hình local khỏi AWS dự kiến; không deploy hoặc ghi sẵn sàng production khi chưa có phạm vi được duyệt và bằng chứng.
