@@ -1,7 +1,7 @@
 # Báo Cáo Tổng Kết Quá Trình Triển Khai Hệ Thống Serverless Lên AWS
 **Ngày thực hiện:** 04/11/2026  
 **Dự án:** Serverless Event Registration (FCAJ Workshop)  
-**Tài khoản AWS:** `059898286806` (IAM User: `terraform-deployer` | Region: `us-east-1`)  
+**Tài khoản AWS:** `<ẩn Account ID>` (IAM User: `terraform-deployer` | Region: `us-east-1`)  
 **Nhánh thực hiện:** `quan` -> Đã merge hoàn tất vào `main`
 
 ---
@@ -22,7 +22,7 @@ flowchart TD
     end
 
     subgraph AWS_Cloud["AWS Cloud (us-east-1)"]
-        CF["CloudFront CDN (HTTPS)<br/>d3ivrbu39ywhul.cloudfront.net"]
+        CF["CloudFront CDN (HTTPS)<br/><ẩn>.cloudfront.net"]
         
         subgraph Static_Storage["Phân phối Giao diện"]
             S3["S3 Bucket (Private)<br/>fcaj-event-workshop-frontend-*"]
@@ -57,7 +57,7 @@ flowchart TD
 ## 3. Các Giai Đoạn Thực Hiện Chi Tiết
 
 ### Giai đoạn 1: Chuẩn bị Thông tin Xác thực & Môi trường
-- **Thiết lập danh tính AWS:** Cấu hình AWS CLI với thông tin người dùng `terraform-deployer` (thuộc tài khoản `059898286806`, Region `us-east-1`).
+- **Thiết lập danh tính AWS:** Cấu hình AWS CLI với thông tin người dùng `terraform-deployer` (thuộc tài khoản `<ẩn Account ID>`, Region `us-east-1`).
 - **Bảo mật mã nguồn:** 
   - Khởi tạo file hướng dẫn bàn giao nội bộ [`Bangiao.md`](../Bangiao.md) chứa ID tài khoản và cấu hình không nhạy cảm.
   - Cập nhật ngay [`.gitignore`](../.gitignore) để bỏ qua `Bangiao.md`, `*.csv`, `*.tfstate`, `*.tfvars`, `build/`, `dist/` nhằm ngăn chặn tuyệt đối việc đẩy credential lên GitHub.
@@ -108,7 +108,7 @@ Trong quá trình triển khai, hệ thống đã ghi nhận và giải quyết 
 ---
 
 ## 5. Kiểm Thử Hoạt Động & Nghiệm Thu (Verification)
-- **Truy cập:** Giao diện website tải mượt mà qua HTTPS tại `https://d3ivrbu39ywhul.cloudfront.net`.
+- **Truy cập:** Giao diện website tải mượt mà qua HTTPS tại `https://<ẩn>.cloudfront.net`.
 - **Đăng ký User:** Tạo thành công tài khoản người dùng trực tiếp trên giao diện web.
 - **Xác thực:** Đăng nhập thành công, session cookie được cấp phát và lưu trữ trên trình duyệt, không còn bất kỳ lỗi kết nối hay lỗi 503 nào.
 - **Dữ liệu:** Các thao tác đọc ghi được lưu trữ chính xác trên DynamoDB table `fcaj-project-events`.
