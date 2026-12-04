@@ -79,9 +79,9 @@ Trạng thái: ⬜ chưa làm · 🟨 đang làm hoặc có bản thô · ✅ xo
 | K4 | II.4 Bảng nhật ký tuần 1–13 | 🟨 | Có tuần 1–8; thiếu tuần 9–13 |
 | K5.1 – K5.8 | III. Chi tiết tuần 1 đến tuần 8 (nội dung chính, quá trình, kết quả) | 🟨 | Bản đầu 04/12, chờ Phúc rà |
 | K5.9 – K5.13 | III. Chi tiết tuần 9 đến tuần 13 | ⏸ | Chờ dữ liệu tuần 9–13 |
-| K6 | IV. Kết luận | ⬜ | Viết sau K5 |
+| K6 | IV. Kết luận | ⏸ | Phúc chốt 04/12: chỉ viết khi worklog tuần 9–13 và chương III đã đầy đủ |
 | K7 | Rà soát chéo số liệu với nguồn | ⬜ | Làm cuối |
-| K8 | Chuyển sang Word theo mẫu (thêm trang bìa, mục lục, phiếu, lời cảm ơn, tài liệu tham khảo…) | ⬜ | Ngoài phạm vi phiên hiện tại |
+| K8 | Chuyển sang Word theo mẫu (thêm trang bìa, mục lục, phiếu, lời cảm ơn, tài liệu tham khảo…) | 🟨 | 04/12: đã đưa I–IV vào [BaoCaoTTDN.docx](BaoCaoTTDN.docx), đổi thông tin bìa/phiếu sang Phúc, thêm danh mục từ viết tắt, 7 tài liệu tham khảo IEEE (trích dẫn [1]–[7] ở chương 1–2, chỉ có trong bản Word). Còn trống: lớp, ngày sinh, Mở đầu/Lời cảm ơn, tuần 9–13, Kết luận. Sửa bản nháp xong thì cập nhật lại Word; trong Word nhấn chuột phải vào mục lục → Update Field. |
 
 **Thứ tự đề xuất:** K4 → K5 (theo thứ tự tuần) → K3 → K2 → K6 → K7. Bảng nhật ký là xương sống cho chương III.
 
@@ -94,7 +94,7 @@ Trạng thái: ⬜ chưa làm · 🟨 đang làm hoặc có bản thô · ✅ xo
 - Tạo [BAN-NHAP-BAO-CAO.md](BAN-NHAP-BAO-CAO.md) theo dàn ý của cô Dung. Đã điền bản thô K1, K3, K4 (tuần 1–8) và khung K2, K5, K6.
 - Chốt cách ghi phân công: cả hai cùng lên ý tưởng, đề xuất và thực hiện, nên mọi công việc dự án ghi "Cả hai". Đã viết lại đoạn "Phương thức làm việc của nhóm", bỏ bảng phân công theo đầu mối, cập nhật cột Phân công trong bảng nhật ký.
 - Viết lại bản nháp chỉ còn các mục của cô Dung; bỏ nhãn, nguồn, câu hỏi và các phần của mẫu Word. Chương III đổi sang theo từng tuần của bảng nhật ký (13 mục). Chuyển nguồn và câu hỏi sang file này. Theo yêu cầu, bỏ luôn trang bìa và mục lục khỏi bản nháp (làm ở bước Word).
-- Chốt văn phong (mục 7). Kiểm chứng nguồn cho I.1, sau đó rút gọn I.1 thành phần tổng quan. Viết lại I.2 theo danh sách đội ngũ trên awsfcaj.com, kèm sơ đồ vai trò. Sửa lại thông tin làm việc: hai máy, ngồi cạnh nhau, không phải chung một máy.
+- Chốt văn phong (mục 7). Kiểm chứng nguồn cho I.1, sau đó rút gọn I.1 thành phần tổng quan. Viết lại I.2 theo danh sách đội ngũ trên awsfcaj.com, kèm sơ đồ vai trò. Viết chương III tuần 1–8. Đưa bản nháp vào file Word (K8). Sửa lại thông tin làm việc: hai máy, ngồi cạnh nhau, không phải chung một máy.
 - Chưa commit các file trong `report-mrs-Dung/phuc/`.
 
 ## 6. Việc tiếp theo và câu hỏi chờ trả lời
