@@ -10,6 +10,8 @@ Dành cho người giữ Terraform state và dùng IAM user triển khai. Soạn
 - API chỉ nhận thao tác ghi từ website CloudFront của dự án, không còn nhận mọi nguồn (`*`).
 - `verify_cleanup.ps1` báo lỗi khi chưa đăng nhập, không còn báo sạch sai.
 
+**Tình trạng ngày 25/12:** Console cho thấy Lambda, dashboard và hai alarm cũ vẫn còn, nên đây là lượt **cập nhật**, không phải dựng lại từ đầu.
+
 ## Bước 1. Chuẩn bị
 
 Lấy xong ảnh minh chứng của hệ thống hiện tại rồi mới làm, vì đợt này thay đổi dashboard. Sao lưu file state ra nơi riêng tư, không đưa lên Git.
@@ -26,7 +28,7 @@ Nếu `git status` hiện thay đổi chưa lưu hoặc `pull` báo lỗi thì d
 
 Tạo file `infra\terraform.tfvars` nếu chưa có, theo mẫu [terraform.tfvars.example](../infra/terraform.tfvars.example), rồi điền email nhận cảnh báo. Nếu file cũ có dòng `allowed_origins = "*"` thì xóa dòng đó.
 
-Kiểm tra `frontend\dist\index.html` có tồn tại. **Nếu thư mục `dist` trống, Terraform sẽ xóa các file website trên S3.** Khi thiếu, đặt trong `frontend\.env.local` hai dòng `VITE_DATA_MODE=api` và `VITE_API_BASE_URL=/api`, rồi build:
+Kiểm tra `frontend\dist\index.html` có tồn tại. Nếu có thì giữ nguyên, không build lại, vì giao diện không đổi trong đợt này. **Nếu thư mục `dist` trống, Terraform sẽ xóa các file website trên S3.** Khi thiếu, đặt trong `frontend\.env.local` hai dòng `VITE_DATA_MODE=api` và `VITE_API_BASE_URL=/api`, rồi build:
 
 ```powershell
 cd frontend
