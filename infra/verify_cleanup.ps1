@@ -128,13 +128,12 @@ Check-Item "SNS Topics" {
 
 # 10. IAM Roles
 Check-Item "IAM Roles" {
-    foreach ($rName in @("fcaj-event-workshop-lambda-exec", "fcaj-project-lambda-exec", "fcaj-project-workshop-lambda-exec")) {
-        try {
-            Invoke-AwsQuery @("iam", "get-role", "--role-name", $rName, "--query", "Role.RoleName")
-        } catch {
-            # NoSuchEntity means the role is really gone; any other error is a failed check.
-            if ($_.Exception.Message -notlike "*NoSuchEntity*") { throw }
-        }
+    # The only role Terraform creates (lambda.tf), and the only one the deployer is allowed to read.
+    try {
+        Invoke-AwsQuery @("iam", "get-role", "--role-name", "fcaj-event-workshop-lambda-exec", "--query", "Role.RoleName")
+    } catch {
+        # NoSuchEntity means the role is really gone; any other error is a failed check.
+        if ($_.Exception.Message -notlike "*NoSuchEntity*") { throw }
     }
 }
 
