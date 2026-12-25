@@ -346,32 +346,38 @@ Các nguồn dưới đây là tài liệu chính thức do **AWS** và **HashiC
 
 | Hạng mục | Trước thực hiện | Kết quả |
 | --- | --- | --- |
-| Đối chiếu yêu cầu workshop | Chưa có danh sách phần còn thiếu trong repo | Đối chiếu [yêu cầu workshop](yeu-cau-project/fcaj-demand.md) với mã nguồn, tài liệu và trang báo cáo. Đã có use-case serverless, sáu dịch vụ AWS, log và metric. Còn thiếu sơ đồ chuẩn icon AWS, minh chứng demo, dự toán bằng AWS Pricing Calculator, hướng dẫn triển khai liền mạch và nội dung trang Workshop/Proposal. |
+| Đối chiếu yêu cầu workshop | Chưa có danh sách phần còn thiếu trong repo | Đối chiếu [yêu cầu workshop](yeu-cau-project/fcaj-demand.md) với mã nguồn, tài liệu và trang báo cáo. Đã có use-case serverless, sáu dịch vụ AWS, log và metric. Còn thiếu sơ đồ chuẩn icon AWS, minh chứng demo, dự toán bằng AWS Pricing Calculator và nội dung trang Workshop/Proposal. |
 | Rà soát cảnh báo CloudWatch | Hai alarm Errors/Duration, chưa gửi thông báo | Xác định hai alarm hiện có bỏ sót lỗi quan trọng: backend tự bắt lỗi rồi trả HTTP 500/503 nên metric `Errors` không tăng; request bị từ chối vì quá tải chỉ nằm ở metric `Throttles`. |
-| Rà soát script dọn dẹp | `verify_cleanup.ps1` được dùng để xác nhận đã thu hồi hết tài nguyên | Phát hiện script báo sạch cả khi chưa đăng nhập AWS, vì lỗi của AWS CLI bị hiểu thành danh sách trống. Kết quả của script chưa đủ tin cậy cho tới khi sửa. |
-| Giới hạn nguồn gọi API | CORS và Origin cho phép mọi nguồn (`*`) | Chọn phương án bỏ CORS ở API Gateway và để backend chỉ nhận Origin là tên miền CloudFront. Phương án hợp lệ khi kiểm tra trên bản sao cấu hình; phương án trỏ CORS của API Gateway tới CloudFront bị vòng phụ thuộc. |
-| Kế hoạch nâng cấp giám sát | Chưa có kế hoạch cụ thể | Chốt năm phần sửa trong `infra/`: thêm alarm API 5xx và Throttles, gửi email qua SNS, bổ sung dashboard, sửa script dọn dẹp, giới hạn nguồn gọi API. Tại mốc Checkpoint này chưa sửa mã hạ tầng. |
+| Sửa script dọn dẹp | `verify_cleanup.ps1` báo sạch cả khi chưa đăng nhập AWS, vì lỗi của AWS CLI bị hiểu thành danh sách trống | Viết lại script: kiểm tra đăng nhập trước, kiểm tra thêm dashboard, alarm và SNS, phân biệt đã sạch, còn sót và chưa kiểm tra được. Phần IAM chỉ hỏi role mà tài khoản triển khai được phép xem. |
+| Giới hạn nguồn gọi API | CORS và Origin cho phép mọi nguồn (`*`) | Bỏ CORS ở API Gateway, backend chỉ nhận Origin là tên miền CloudFront; biến cấu hình từ chối giá trị `*`. Không trỏ CORS của API Gateway tới CloudFront vì tạo vòng phụ thuộc trong Terraform. Chưa triển khai lên AWS. |
+| Nâng cấp giám sát | Hai alarm không gửi thông báo; dashboard thiếu số liệu quá tải, ô số chỉ hiện khoảng 5 phút gần nhất | Mã Terraform có bốn alarm (thêm API 5xx và Throttles) gửi email qua SNS; dashboard thêm biểu đồ quá tải và lỗi 5xx, ba ô số tính theo cả khoảng thời gian đang xem. **Đã hoàn thành phần mã, chưa triển khai lên AWS.** |
+| Hướng dẫn triển khai | Hướng dẫn rời rạc, repo thiếu nội dung policy boundary | Thêm [hướng dẫn cập nhật giám sát](../docs/aws-monitoring-rollout.md), [hướng dẫn tự triển khai từ đầu](../docs/aws-deployment-guide.md) và hai IAM policy mẫu trong `infra/iam-policies/`. Chưa chạy trọn trên tài khoản mới. |
+| Kiểm tra hệ thống đang chạy | Chưa rõ trạng thái AWS sau ngày 13/11 | Console cho thấy Lambda, dashboard và hai alarm cũ còn hoạt động, alarm ở trạng thái OK; dashboard có số liệu trực tiếp và trang đăng nhập mở được qua CloudFront. |
+| Chuẩn bị dự toán chi phí | Dự toán ngày 30/10 giả định Lambda 512 MB, phần giám sát là khoản dự trù | Đối chiếu bảng giá công khai của AWS: các đơn giá chính không đổi, nhưng Lambda đang cấu hình 256 MB. Mới lập kế hoạch tính lại, chưa có dự toán mới. |
 
 ### Kiểm tra và giới hạn bằng chứng
 
-- `terraform fmt -check` và `terraform validate` đạt với cấu hình hiện tại. Hai phương án giới hạn nguồn gọi API chỉ được thử bằng `terraform validate` trên bản sao ngoài repo, chưa thử trên AWS.
-- Chạy `verify_cleanup.ps1` khi không có phiên đăng nhập AWS: script báo 7/7 mục `[CLEAN]`. Đây là bằng chứng script báo sai, không phải bằng chứng AWS đã sạch.
-- Chưa đọc được trạng thái AWS hiện tại vì phiên đăng nhập trên máy làm việc đã hết hạn. Chưa biết hạ tầng còn chạy hay đã thu hồi sau ngày 13/11.
-- Không chạy lại kiểm thử ứng dụng, không triển khai hoặc thay đổi tài nguyên AWS.
+- `terraform fmt -check` và `terraform validate` đạt với cấu hình mới. Bốn bài `terraform test` dùng AWS giả lập đạt: email và bốn alarm, dashboard, từ chối `*`, từ chối email sai định dạng.
+- Script dọn dẹp cũ báo 7/7 mục `[CLEAN]` khi không đăng nhập AWS. Bản mới cho kết quả đúng ở bốn tình huống giả lập: chưa đăng nhập, đã sạch, còn sót, thiếu quyền; chưa chạy sau một lần thu hồi thật.
+- Thử backend trên máy: yêu cầu đăng nhập từ Origin lạ bị trả 403. Kiểm thử backend có 75 bài: 61 đạt, 12 bỏ qua vì cần DynamoDB Local, **2 không đạt** (`test_password_salted_and_length_checked`, `test_signup_validation_and_email_duplicate`). Hai bài này không đạt từ trước đợt sửa, sau khi giới hạn mật khẩu được nới ngày 13/11; quy định mật khẩu hiện tại được giữ nguyên.
+- Trạng thái AWS được xem qua ảnh chụp Console. Dashboard có đỉnh khoảng 2,58 nghìn request/phút lúc khoảng 11:38, **chưa xác định nguồn**; metric Errors bằng 0. Chưa thử đăng nhập và đặt vé trên website trong đợt này.
+- Chưa triển khai hoặc thay đổi tài nguyên AWS. Chưa kiểm chứng trên AWS: email SNS, hai alarm mới, metric `5xx` khi backend trả 503, đăng nhập sau khi bỏ `*`.
 
 ### Tài liệu tham khảo
 
-Các nguồn dưới đây được đọc ngày **25/12/2026** để đối chiếu phần rà soát và chuẩn bị nâng cấp; phần nâng cấp chưa triển khai tại mốc này.
+Các nguồn dưới đây được đọc ngày **25/12/2026** để đối chiếu phần rà soát và viết phần nâng cấp; phần nâng cấp chưa triển khai lên AWS tại mốc này.
 
 - [AWS — Types of metrics for Lambda](https://docs.aws.amazon.com/lambda/latest/dg/monitoring-metrics-types.html): `Errors` chỉ đếm lỗi thoát ra khỏi hàm; request bị throttle không tính vào `Invocations` hoặc `Errors`. Dùng để xác định lỗi bị bỏ sót.
-- [AWS — Monitor CloudWatch metrics for HTTP APIs](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-metrics.html): metric `5xx` và dimension `ApiId`; dùng cho alarm lỗi API dự kiến.
+- [AWS — Monitor CloudWatch metrics for HTTP APIs](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-metrics.html): metric `5xx` và dimension `ApiId`; dùng cho alarm lỗi API.
 - [AWS — Metrics concepts](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/cloudwatch_concepts.html): số liệu mức 1 phút giữ 15 ngày, mức 5 phút giữ 63 ngày; dùng để xác định số liệu ngày 13/11 còn xem được tới khoảng 15/01/2027.
 - [AWS — Adding a number widget](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/add_number_dashboard.html) và [AWS CDK — SingleValueWidgetProps](https://docs.aws.amazon.com/cdk/api/v2/docs/aws-cdk-lib.aws_cloudwatch.SingleValueWidgetProps.html): ô số mặc định hiện giá trị gần nhất, có tùy chọn tính theo cả khoảng thời gian đang xem.
 - [AWS — SetAlarmState](https://docs.aws.amazon.com/AmazonCloudWatch/latest/APIReference/API_SetAlarmState.html): đổi tạm trạng thái alarm để thử đường gửi thông báo.
 - [AWS — Configure CORS for HTTP APIs](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-cors.html): khi cấu hình CORS ở API Gateway, header CORS của backend bị bỏ qua; dùng để chọn phương án giới hạn nguồn gọi API.
 - [AWS — Amazon SNS email subscription](https://docs.aws.amazon.com/sns/latest/dg/sns-email-notifications.html) và [HashiCorp — aws_sns_topic_subscription](https://registry.terraform.io/providers/hashicorp/aws/5.100.0/docs/resources/sns_topic_subscription): người nhận phải xác nhận email trước khi nhận cảnh báo.
+- Bảng giá công khai của AWS cho `us-east-1`: [Lambda](https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSLambda/current/us-east-1/index.json), [API Gateway](https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonApiGateway/current/us-east-1/index.json), [DynamoDB](https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDynamoDB/current/us-east-1/index.json), [CloudWatch](https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/current/us-east-1/index.json), [SNS](https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonSNS/current/us-east-1/index.json), [S3](https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/current/us-east-1/index.json): đối chiếu đơn giá với bản dự toán ngày 30/10; chưa dùng để lập dự toán mới.
 
 ### Minh chứng thực hiện
 
 - [Bản theo dõi phiên 25/12](handoffs/2026-12-25-1109.md): kế hoạch, kết quả kiểm tra và điểm tiếp tục.
 - [Xử lý lỗi trong backend](../backend/lambda/app.py), [cấu hình CloudWatch](../infra/cloudwatch.tf), [cấu hình API Gateway](../infra/api_gateway.tf) và [script dọn dẹp](../infra/verify_cleanup.ps1): các phần mã nguồn được rà soát.
+- Commit `e14ce64` (nâng cấp giám sát, nguồn gọi API, script), `eb5356b` (sửa phần IAM của script) và `9a9117a` (hướng dẫn tự triển khai, IAM policy).
