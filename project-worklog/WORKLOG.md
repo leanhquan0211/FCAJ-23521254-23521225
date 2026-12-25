@@ -349,10 +349,10 @@ Các nguồn dưới đây là tài liệu chính thức do **AWS** và **HashiC
 | Đối chiếu yêu cầu workshop | Chưa có danh sách phần còn thiếu trong repo | Đối chiếu [yêu cầu workshop](yeu-cau-project/fcaj-demand.md) với mã nguồn, tài liệu và trang báo cáo. Đã có use-case serverless, sáu dịch vụ AWS, log và metric. Còn thiếu sơ đồ chuẩn icon AWS, minh chứng demo, dự toán bằng AWS Pricing Calculator và nội dung trang Workshop/Proposal. |
 | Rà soát cảnh báo CloudWatch | Hai alarm Errors/Duration, chưa gửi thông báo | Xác định hai alarm hiện có bỏ sót lỗi quan trọng: backend tự bắt lỗi rồi trả HTTP 500/503 nên metric `Errors` không tăng; request bị từ chối vì quá tải chỉ nằm ở metric `Throttles`. |
 | Sửa script dọn dẹp | `verify_cleanup.ps1` báo sạch cả khi chưa đăng nhập AWS, vì lỗi của AWS CLI bị hiểu thành danh sách trống | Viết lại script: kiểm tra đăng nhập trước, kiểm tra thêm dashboard, alarm và SNS, phân biệt đã sạch, còn sót và chưa kiểm tra được. Phần IAM chỉ hỏi role mà tài khoản triển khai được phép xem. |
-| Giới hạn nguồn gọi API | CORS và Origin cho phép mọi nguồn (`*`) | Bỏ CORS ở API Gateway, backend chỉ nhận Origin là tên miền CloudFront; biến cấu hình từ chối giá trị `*`. Không trỏ CORS của API Gateway tới CloudFront vì tạo vòng phụ thuộc trong Terraform. Chưa triển khai lên AWS. |
-| Nâng cấp giám sát | Hai alarm không gửi thông báo; dashboard thiếu số liệu quá tải, ô số chỉ hiện khoảng 5 phút gần nhất | Mã Terraform có bốn alarm (thêm API 5xx và Throttles) gửi email qua SNS; dashboard thêm biểu đồ quá tải và lỗi 5xx, ba ô số tính theo cả khoảng thời gian đang xem. **Đã hoàn thành phần mã, chưa triển khai lên AWS.** |
+| Giới hạn nguồn gọi API | CORS và Origin cho phép mọi nguồn (`*`) | Bỏ CORS ở API Gateway, backend chỉ nhận Origin là tên miền CloudFront; biến cấu hình từ chối giá trị `*`. Không trỏ CORS của API Gateway tới CloudFront vì tạo vòng phụ thuộc trong Terraform. Đã triển khai lên AWS. |
+| Nâng cấp giám sát | Hai alarm không gửi thông báo; dashboard thiếu số liệu quá tải, ô số chỉ hiện khoảng 5 phút gần nhất | Có bốn alarm (thêm API 5xx và Throttles) gửi email qua SNS; dashboard thêm biểu đồ quá tải và lỗi 5xx, ba ô số tính theo cả khoảng thời gian đang xem. **Đã triển khai lên AWS**: `4 added, 5 changed, 0 destroyed`. |
 | Hướng dẫn triển khai | Hướng dẫn rời rạc, repo thiếu nội dung policy boundary | Thêm [hướng dẫn cập nhật giám sát](../docs/aws-monitoring-rollout.md), [hướng dẫn tự triển khai từ đầu](../docs/aws-deployment-guide.md) và hai IAM policy mẫu trong `infra/iam-policies/`. Chưa chạy trọn trên tài khoản mới. |
-| Kiểm tra hệ thống đang chạy | Chưa rõ trạng thái AWS sau ngày 13/11 | Console cho thấy Lambda, dashboard và hai alarm cũ còn hoạt động, alarm ở trạng thái OK; dashboard có số liệu trực tiếp và trang đăng nhập mở được qua CloudFront. |
+| Kiểm tra hệ thống đang chạy | Chưa rõ trạng thái AWS sau ngày 13/11 | Hệ thống vẫn chạy với dữ liệu cũ, nên đợt này là cập nhật, không phải dựng lại. Sau khi triển khai, website và API hoạt động, yêu cầu ghi từ nguồn lạ bị chặn. |
 | Chuẩn bị dự toán chi phí | Dự toán ngày 30/10 giả định Lambda 512 MB, phần giám sát là khoản dự trù | Đối chiếu bảng giá công khai của AWS: các đơn giá chính không đổi, nhưng Lambda đang cấu hình 256 MB. Mới lập kế hoạch tính lại, chưa có dự toán mới. |
 
 ### Kiểm tra và giới hạn bằng chứng
@@ -360,12 +360,14 @@ Các nguồn dưới đây là tài liệu chính thức do **AWS** và **HashiC
 - `terraform fmt -check` và `terraform validate` đạt với cấu hình mới. Bốn bài `terraform test` dùng AWS giả lập đạt: email và bốn alarm, dashboard, từ chối `*`, từ chối email sai định dạng.
 - Script dọn dẹp cũ báo 7/7 mục `[CLEAN]` khi không đăng nhập AWS. Bản mới cho kết quả đúng ở bốn tình huống giả lập: chưa đăng nhập, đã sạch, còn sót, thiếu quyền; chưa chạy sau một lần thu hồi thật.
 - Thử backend trên máy: yêu cầu đăng nhập từ Origin lạ bị trả 403. Kiểm thử backend có 75 bài: 61 đạt, 12 bỏ qua vì cần DynamoDB Local, **2 không đạt** (`test_password_salted_and_length_checked`, `test_signup_validation_and_email_duplicate`). Hai bài này không đạt từ trước đợt sửa, sau khi giới hạn mật khẩu được nới ngày 13/11; quy định mật khẩu hiện tại được giữ nguyên.
-- Trạng thái AWS được xem qua ảnh chụp Console. Dashboard có đỉnh khoảng 2,58 nghìn request/phút lúc khoảng 11:38, **chưa xác định nguồn**; metric Errors bằng 0. Chưa thử đăng nhập và đặt vé trên website trong đợt này.
-- Chưa triển khai hoặc thay đổi tài nguyên AWS. Chưa kiểm chứng trên AWS: email SNS, hai alarm mới, metric `5xx` khi backend trả 503, đăng nhập sau khi bỏ `*`.
+- Trước khi cập nhật, dashboard có đỉnh khoảng 2,58 nghìn request/phút lúc khoảng 11:38. Danh sách sự kiện có năm sự kiện `LAB ...` mở bán từ 11:50 đến 12:09 cùng ngày, nên nhiều khả năng đợt tăng do bộ kiểm thử của dự án; chưa có xác nhận trực tiếp.
+- Kiểm tra trên hệ thống thật sau khi triển khai, lúc 12:48: trang chủ và `/api/health` trả 200; đăng nhập sai mật khẩu từ đúng Origin trả 401; từ Origin lạ trả 403 qua cả CloudFront và địa chỉ API Gateway; phản hồi không còn header CORS.
+- Người triển khai xác nhận đạt: đăng nhập và đặt vé trên website, dashboard mới, bốn alarm, email SNS và email thử bằng `set-alarm-state`. Chưa lưu ảnh minh chứng vào repo.
+- **Giới hạn:** `set-alarm-state` chỉ chứng minh đường gửi email. Không chạy bài quá tải trong đợt này, nên chưa chứng minh alarm API 5xx và Throttles tự bật khi có sự cố thật.
 
 ### Tài liệu tham khảo
 
-Các nguồn dưới đây được đọc ngày **25/12/2026** để đối chiếu phần rà soát và viết phần nâng cấp; phần nâng cấp chưa triển khai lên AWS tại mốc này.
+Các nguồn dưới đây được đọc ngày **25/12/2026** để đối chiếu phần rà soát và viết phần nâng cấp đã triển khai trong ngày.
 
 - [AWS — Types of metrics for Lambda](https://docs.aws.amazon.com/lambda/latest/dg/monitoring-metrics-types.html): `Errors` chỉ đếm lỗi thoát ra khỏi hàm; request bị throttle không tính vào `Invocations` hoặc `Errors`. Dùng để xác định lỗi bị bỏ sót.
 - [AWS — Monitor CloudWatch metrics for HTTP APIs](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-metrics.html): metric `5xx` và dimension `ApiId`; dùng cho alarm lỗi API.

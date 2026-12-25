@@ -1,6 +1,6 @@
 # Đưa phần giám sát mới lên AWS
 
-Dành cho người giữ Terraform state và dùng IAM user triển khai. Soạn ngày 25/12/2026. Các bước đã kiểm tra bằng `terraform validate` và giả lập trên máy, **chưa chạy trên AWS thật**.
+Dành cho người giữ Terraform state và dùng IAM user triển khai. Soạn ngày 25/12/2026. Bước 1 đến 4 **đã chạy trên AWS ngày 25/12/2026** với hệ thống đang hoạt động: `4 added, 5 changed, 0 destroyed`. Phần dựng lại từ đầu và Bước 5 chưa chạy.
 
 ## Thay đổi trong đợt này
 
