@@ -1,6 +1,6 @@
 # Bối cảnh dự án
 
-Mốc cập nhật nội dung: **13/11/2026**. File này mô tả hệ thống hiện hành và phần còn lại; công việc theo ngày xem [WORKLOG.md](WORKLOG.md), quy tắc cộng tác xem [AI_RULE.md](AI_RULE.md), nơi đọc/cập nhật xem [README](README.md).
+Mốc cập nhật nội dung: **25/12/2026** (phần giám sát, yêu cầu workshop và điểm tiếp tục); các phần còn lại giữ mốc 13/11/2026. File này mô tả hệ thống hiện hành và phần còn lại; công việc theo ngày xem [WORKLOG.md](WORKLOG.md), quy tắc cộng tác xem [AI_RULE.md](AI_RULE.md), nơi đọc/cập nhật xem [README](README.md).
 
 ## 1. Mục tiêu và phạm vi
 
@@ -80,7 +80,8 @@ Khởi động và lệnh kiểm tra xem [Backend README](../backend/README.md),
 - Kết quả đầy đủ với DynamoDB Local, HTTP/browser/SAM ngày **23/10** giữ đúng mốc lịch sử trong [WORKLOG](WORKLOG.md). Dữ liệu/bảng/volume local được giữ; không suy tình trạng process hiện tại từ kết quả cũ.
 - Bộ Test Lab đã cập nhật API4.1/AWS ngày13/11; hỗ trợ pool User, gate mở bán, manifest/cleanup và dashboard. Phạm vi hiện hành ở mục8, thay các hướng dẫn local/v3 cũ.
 - Bộ kiểm thử đã có hai lượt đặt vé nhỏ trên API 3.0 ngày **23/10** với audit khớp; [minh chứng](references/test-lab-local.md) giữ runId và số đo. Đây là dữ liệu lịch sử, chưa phải kết quả chạy lại API 4.1. Điều kiện tích hợp hiện hành ở mục 8.
-- **Điểm tiếp tục:** kiểm thử trong quota Lambda10 đã chốt, đối chiếu HTTP/CloudWatch và toàn vẹn dữ liệu; bài đọc100người đã đạt,500người không đạt do throttling. Giám sát có dashboard/hai alarm, chưa kiểm chứng SNS/email. Scan danh sách User/audit/dọn dữ liệu còn là giới hạn cần đánh giá. Số đo chi tiết xem WORKLOG13/11 và mục8.
+- **Điểm tiếp tục từ 25/12/2026:** mở lại CloudWatch và nâng cấp giám sát theo năm phần đã chốt trong [bản theo dõi phiên](handoffs/2026-12-25-1109.md), sau đó lưu minh chứng demo và hoàn thiện tài liệu workshop. Trạng thái hạ tầng AWS sau 13/11 chưa được kiểm tra lại. Tài khoản root chỉ dùng để quản lý; việc triển khai và thu hồi dùng IAM user riêng, trên máy có Terraform state.
+- **Điểm tiếp tục ghi ngày 13/11:** kiểm thử trong quota Lambda10 đã chốt, đối chiếu HTTP/CloudWatch và toàn vẹn dữ liệu; bài đọc100người đã đạt,500người không đạt do throttling. Giám sát có dashboard/hai alarm, chưa kiểm chứng SNS/email. Scan danh sách User/audit/dọn dữ liệu còn là giới hạn cần đánh giá. Số đo chi tiết xem WORKLOG13/11 và mục8.
 
 ## 7. Kế hoạch AWS và trạng thái triển khai thử
 
@@ -98,6 +99,8 @@ Kế hoạch được chốt ngày **30/10/2026** tại [aws-deployment-plan.md]
 **Budget:** 10 USD/tháng; ngưỡng actual 30/50/80% (= 3/5/8 USD), forecast 100%; loại Credit/Refund để theo dõi chi phí trước bù trừ. Cấu hình ngưỡng/filter, việc lưu và email nhận cảnh báo đã có xác nhận ở mốc setup; chưa thử giao email. Budget có độ trễ và không tự chặn mọi chi phí.
 
 **Công cụ — mốc setup 30/10:** AWS CLI 2.39.2, Terraform 1.17.1, Node 24.14.0, npm 11.9.0, SAM 1.167.0, Docker Linux 29.4.3, Compose 5.1.4; frontend build và SAM Python 3.13/x86_64 container build đã thành công. Lệnh và kết quả theo mốc nằm trong [aws-environment-setup.md](../docs/aws-environment-setup.md).
+
+**Giới hạn giám sát xác định ngày 25/12:** alarm Errors không phát hiện HTTP 500/503 do backend tự trả, cũng không phát hiện request bị throttle; hai alarm chưa gửi thông báo. `verify_cleanup.ps1` báo sạch cả khi chưa đăng nhập AWS, nên chưa dùng làm bằng chứng đã thu hồi. Policy `fcaj-project-lambda-boundary` mà `lambda.tf` cần chưa có nội dung trong repo, tài khoản khác chưa tự triển khai được.
 
 **Các điểm kỹ thuật còn lại:** rà Origin/CORS đang cho phép wildcard theo mục tiêu giới hạn Origin trong kế hoạch, đóng gói dependency Lambda và cấu hình IAM cho lần triển khai tiếp theo. Npm audit ở mốc kiểm tra trước có 4 mục (1 low, 3 high) qua shadcn/registry/zod/deepmerge, chưa có bằng chứng xử lý; không tự dùng audit fix --force. Tiếp tục đối chiếu kết quả tải AWS với metric và chi phí thực tế theo phạm vi đã chốt.
 

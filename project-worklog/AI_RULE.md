@@ -81,6 +81,8 @@ Không viết lại toàn bộ bối cảnh dự án trong từng handoff; dẫn
 ## 7. Git, dữ liệu và môi trường
 
 - Làm trên nhánh phuc theo [git-workflow.md](../docs/git-workflow.md). Cùng nhánh không có nghĩa sửa đồng thời cùng folder/file an toàn; kiểm tra thay đổi cửa sổ khác, không reset/clean/discard/force-push để lấy bản mới.
+- **Không thêm "co-author" khi đưa lên Git (bắt buộc):** commit message và mô tả pull request không có dòng `Co-Authored-By`, "Generated with …" hoặc bất kỳ ghi công nào cho AI, kể cả khi công cụ AI mặc định tự thêm. Commit chỉ đứng tên Git của người dùng trên máy đang làm; không đổi `user.name`/`user.email`. Kiểm tra lại nội dung commit trước khi push.
+- **Không đưa báo cáo thực tập lên Git (bắt buộc):** không stage, commit hoặc push bất kỳ thay đổi nào trong `report-mrs-Dung/`, kể cả thay đổi xóa hoặc đổi tên file. Khi commit, thêm từng file theo tên; không dùng `git add .`, `git add -A` hoặc `git commit -a`.
 - App và test lab có trách nhiệm riêng; thống nhất contract/data model trước thay đổi ảnh hưởng bên kia. Gộp Git không chứng minh đã tích hợp chức năng.
 - Kiểm thử ghi local dùng bảng riêng có prefix test. Với AWS, phạm vi được chốt ngày 13/11 là dùng hạ tầng ứng dụng hiện tại với User/sự kiện test và manifest theo lượt, theo [kế hoạch test AWS](../tests/AWS-TEST-PLAN.md); không suy rộng sang dữ liệu khác hoặc môi trường khác. Không reset/seed đè bảng ứng dụng, tự gán owner legacy theo email hoặc xóa Docker volume giữ dữ liệu.
 - Không dừng tiến trình chỉ vì kết phiên chat. Chỉ dừng/dọn khi được yêu cầu; xác minh đúng process/container và giữ dữ liệu cần dùng lại.

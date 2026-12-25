@@ -339,3 +339,39 @@ Các nguồn dưới đây là tài liệu chính thức do **AWS** và **HashiC
 - Nhật ký công việc và bản nội dung: `D:\You Are Here\HK_VII\FCAJ - Internship\Report Template\Storage\nhat-ky-cong-viec-ecs-gateway.md`.
 - Bài và danh mục đã cập nhật: `content/3-BlogsPosted/3.1-Blog1/` và `content/3-BlogsPosted/_index.vi.md` trong site báo cáo thực tập.
 - Ảnh sơ đồ: `D:\You Are Here\HK_VII\FCAJ - Internship\Report Template\Storage\ECS-Gateway.png`; site có bản PNG/SVG tại `static/images/ecs-gateway.*`.
+
+## 25/12/2026 — Tuần 13 (21–27/12)
+
+### Công việc chính
+
+| Hạng mục | Trước thực hiện | Kết quả |
+| --- | --- | --- |
+| Đối chiếu yêu cầu workshop | Chưa có danh sách phần còn thiếu trong repo | Đối chiếu [yêu cầu workshop](yeu-cau-project/fcaj-demand.md) với mã nguồn, tài liệu và trang báo cáo. Đã có use-case serverless, sáu dịch vụ AWS, log và metric. Còn thiếu sơ đồ chuẩn icon AWS, minh chứng demo, dự toán bằng AWS Pricing Calculator, hướng dẫn triển khai liền mạch và nội dung trang Workshop/Proposal. |
+| Rà soát cảnh báo CloudWatch | Hai alarm Errors/Duration, chưa gửi thông báo | Xác định hai alarm hiện có bỏ sót lỗi quan trọng: backend tự bắt lỗi rồi trả HTTP 500/503 nên metric `Errors` không tăng; request bị từ chối vì quá tải chỉ nằm ở metric `Throttles`. |
+| Rà soát script dọn dẹp | `verify_cleanup.ps1` được dùng để xác nhận đã thu hồi hết tài nguyên | Phát hiện script báo sạch cả khi chưa đăng nhập AWS, vì lỗi của AWS CLI bị hiểu thành danh sách trống. Kết quả của script chưa đủ tin cậy cho tới khi sửa. |
+| Giới hạn nguồn gọi API | CORS và Origin cho phép mọi nguồn (`*`) | Chọn phương án bỏ CORS ở API Gateway và để backend chỉ nhận Origin là tên miền CloudFront. Phương án hợp lệ khi kiểm tra trên bản sao cấu hình; phương án trỏ CORS của API Gateway tới CloudFront bị vòng phụ thuộc. |
+| Kế hoạch nâng cấp giám sát | Chưa có kế hoạch cụ thể | Chốt năm phần sửa trong `infra/`: thêm alarm API 5xx và Throttles, gửi email qua SNS, bổ sung dashboard, sửa script dọn dẹp, giới hạn nguồn gọi API. Tại mốc Checkpoint này chưa sửa mã hạ tầng. |
+
+### Kiểm tra và giới hạn bằng chứng
+
+- `terraform fmt -check` và `terraform validate` đạt với cấu hình hiện tại. Hai phương án giới hạn nguồn gọi API chỉ được thử bằng `terraform validate` trên bản sao ngoài repo, chưa thử trên AWS.
+- Chạy `verify_cleanup.ps1` khi không có phiên đăng nhập AWS: script báo 7/7 mục `[CLEAN]`. Đây là bằng chứng script báo sai, không phải bằng chứng AWS đã sạch.
+- Chưa đọc được trạng thái AWS hiện tại vì phiên đăng nhập trên máy làm việc đã hết hạn. Chưa biết hạ tầng còn chạy hay đã thu hồi sau ngày 13/11.
+- Không chạy lại kiểm thử ứng dụng, không triển khai hoặc thay đổi tài nguyên AWS.
+
+### Tài liệu tham khảo
+
+Các nguồn dưới đây được đọc ngày **25/12/2026** để đối chiếu phần rà soát và chuẩn bị nâng cấp; phần nâng cấp chưa triển khai tại mốc này.
+
+- [AWS — Types of metrics for Lambda](https://docs.aws.amazon.com/lambda/latest/dg/monitoring-metrics-types.html): `Errors` chỉ đếm lỗi thoát ra khỏi hàm; request bị throttle không tính vào `Invocations` hoặc `Errors`. Dùng để xác định lỗi bị bỏ sót.
+- [AWS — Monitor CloudWatch metrics for HTTP APIs](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-metrics.html): metric `5xx` và dimension `ApiId`; dùng cho alarm lỗi API dự kiến.
+- [AWS — Metrics concepts](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/cloudwatch_concepts.html): số liệu mức 1 phút giữ 15 ngày, mức 5 phút giữ 63 ngày; dùng để xác định số liệu ngày 13/11 còn xem được tới khoảng 15/01/2027.
+- [AWS — Adding a number widget](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/add_number_dashboard.html) và [AWS CDK — SingleValueWidgetProps](https://docs.aws.amazon.com/cdk/api/v2/docs/aws-cdk-lib.aws_cloudwatch.SingleValueWidgetProps.html): ô số mặc định hiện giá trị gần nhất, có tùy chọn tính theo cả khoảng thời gian đang xem.
+- [AWS — SetAlarmState](https://docs.aws.amazon.com/AmazonCloudWatch/latest/APIReference/API_SetAlarmState.html): đổi tạm trạng thái alarm để thử đường gửi thông báo.
+- [AWS — Configure CORS for HTTP APIs](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-cors.html): khi cấu hình CORS ở API Gateway, header CORS của backend bị bỏ qua; dùng để chọn phương án giới hạn nguồn gọi API.
+- [AWS — Amazon SNS email subscription](https://docs.aws.amazon.com/sns/latest/dg/sns-email-notifications.html) và [HashiCorp — aws_sns_topic_subscription](https://registry.terraform.io/providers/hashicorp/aws/5.100.0/docs/resources/sns_topic_subscription): người nhận phải xác nhận email trước khi nhận cảnh báo.
+
+### Minh chứng thực hiện
+
+- [Bản theo dõi phiên 25/12](handoffs/2026-12-25-1109.md): kế hoạch, kết quả kiểm tra và điểm tiếp tục.
+- [Xử lý lỗi trong backend](../backend/lambda/app.py), [cấu hình CloudWatch](../infra/cloudwatch.tf), [cấu hình API Gateway](../infra/api_gateway.tf) và [script dọn dẹp](../infra/verify_cleanup.ps1): các phần mã nguồn được rà soát.
