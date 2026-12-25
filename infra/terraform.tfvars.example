@@ -1,0 +1,5 @@
+# Chep file nay thanh terraform.tfvars roi dien email that.
+# terraform.tfvars da duoc .gitignore bo qua, khong dua len Git.
+
+# Email nhan canh bao CloudWatch. Sau khi apply, mo hop thu va bam "Confirm subscription".
+alert_email = ""

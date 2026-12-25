@@ -76,6 +76,11 @@ resource "aws_cloudwatch_log_group" "lambda_log" {
   retention_in_days = 7
 }
 
+locals {
+  # Mac dinh chi nhan website CloudFront cua du an.
+  allowed_origins = var.allowed_origins != "" ? var.allowed_origins : "https://${aws_cloudfront_distribution.cdn.domain_name}"
+}
+
 resource "aws_lambda_function" "backend" {
   function_name    = "fcaj-project-backend"
   filename         = data.archive_file.lambda_zip.output_path
@@ -92,7 +97,7 @@ resource "aws_lambda_function" "backend" {
       DYNAMODB_TABLE           = aws_dynamodb_table.main.name
       DYNAMODB_REGION          = var.aws_region
       COOKIE_SECURE            = "true"
-      ALLOWED_ORIGINS          = var.allowed_origins
+      ALLOWED_ORIGINS          = local.allowed_origins
       USER_AUTH_WINDOW_SECONDS = "900"
       USER_LOGIN_IP_LIMIT      = "2000"
       USER_LOGIN_ACCOUNT_LIMIT = "10"

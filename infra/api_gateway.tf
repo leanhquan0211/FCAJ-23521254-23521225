@@ -2,12 +2,8 @@ resource "aws_apigatewayv2_api" "http_api" {
   name          = "${var.project_name}-http-api"
   protocol_type = "HTTP"
 
-  cors_configuration {
-    allow_origins = ["*"]
-    allow_methods = ["GET", "POST", "PUT", "DELETE", "OPTIONS", "HEAD"]
-    allow_headers = ["Content-Type", "Authorization", "X-CSRF-Token", "Idempotency-Key", "Origin"]
-    max_age       = 300
-  }
+  # Khong cau hinh CORS: website va /api dung chung dia chi CloudFront nen trinh duyet khong can.
+  # Nguon duoc phep goi do backend kiem tra qua ALLOWED_ORIGINS (lambda.tf).
 }
 
 resource "aws_apigatewayv2_stage" "default" {

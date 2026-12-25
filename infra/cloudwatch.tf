@@ -16,10 +16,12 @@ resource "aws_cloudwatch_dashboard" "main" {
           metrics = [
             ["AWS/Lambda", "Invocations", "FunctionName", aws_lambda_function.backend.function_name, { stat = "Sum", label = "Tong luot goi" }]
           ]
-          view   = "singleValue"
-          region = var.aws_region
-          title  = "🚀 Tong luot goi Backend (Invocations)"
-          period = 300
+          view = "singleValue"
+          # Tinh theo ca khoang thoi gian dang xem, khong chi 5 phut cuoi
+          setPeriodToTimeRange = true
+          region               = var.aws_region
+          title                = "🚀 Tong luot goi Backend (Invocations)"
+          period               = 300
         }
       },
       {
@@ -30,12 +32,15 @@ resource "aws_cloudwatch_dashboard" "main" {
         height = 4
         properties = {
           metrics = [
-            ["AWS/Lambda", "Errors", "FunctionName", aws_lambda_function.backend.function_name, { stat = "Sum", color = "#d62728", label = "So loi" }]
+            ["AWS/Lambda", "Errors", "FunctionName", aws_lambda_function.backend.function_name, { stat = "Sum", color = "#d62728", label = "Loi trong ham Lambda" }],
+            ["AWS/ApiGateway", "5xx", "ApiId", aws_apigatewayv2_api.http_api.id, { stat = "Sum", color = "#ff7f0e", label = "Loi API tra ve (5xx)" }]
           ]
-          view   = "singleValue"
-          region = var.aws_region
-          title  = "🚨 So loi Backend phat sinh (Errors)"
-          period = 300
+          view = "singleValue"
+          # Tinh theo ca khoang thoi gian dang xem, khong chi 5 phut cuoi
+          setPeriodToTimeRange = true
+          region               = var.aws_region
+          title                = "🚨 So loi Backend phat sinh"
+          period               = 300
         }
       },
       {
@@ -48,10 +53,12 @@ resource "aws_cloudwatch_dashboard" "main" {
           metrics = [
             ["AWS/Lambda", "Duration", "FunctionName", aws_lambda_function.backend.function_name, { stat = "Average", label = "Thoi gian TB (ms)" }]
           ]
-          view   = "singleValue"
-          region = var.aws_region
-          title  = "⏱️ Toc do phan hoi trung binh (ms)"
-          period = 300
+          view = "singleValue"
+          # Tinh theo ca khoang thoi gian dang xem, khong chi 5 phut cuoi
+          setPeriodToTimeRange = true
+          region               = var.aws_region
+          title                = "⏱️ Toc do phan hoi trung binh (ms)"
+          period               = 300
         }
       },
 
@@ -125,12 +132,44 @@ resource "aws_cloudwatch_dashboard" "main" {
           title  = "📝 Nhat ky cac loi gan nhat (Logs Insights)"
           view   = "table"
         }
+      },
+
+      # Row 4: Overload (throttled requests never show up in Lambda Errors)
+      {
+        type   = "metric"
+        x      = 0
+        y      = 16
+        width  = 24
+        height = 6
+        properties = {
+          metrics = [
+            ["AWS/Lambda", "Throttles", "FunctionName", aws_lambda_function.backend.function_name, { stat = "Sum", color = "#d62728", label = "Request bi tu choi" }],
+            ["AWS/Lambda", "ConcurrentExecutions", "FunctionName", aws_lambda_function.backend.function_name, { stat = "Maximum", yAxis = "right", label = "So luong chay cung luc" }]
+          ]
+          view    = "timeSeries"
+          stacked = false
+          region  = var.aws_region
+          title   = "🚦 Qua tai Backend (Throttles & Concurrency)"
+          period  = 60
+        }
       }
     ]
   })
 }
 
-# Alarm 1: Canh bao khi Backend co loi
+# Kenh gui canh bao qua email. Nguoi nhan phai bam xac nhan trong email cua AWS.
+resource "aws_sns_topic" "alerts" {
+  name = "${var.project_name}-alerts"
+}
+
+resource "aws_sns_topic_subscription" "alert_email" {
+  count     = nonsensitive(var.alert_email != "") ? 1 : 0
+  topic_arn = aws_sns_topic.alerts.arn
+  protocol  = "email"
+  endpoint  = var.alert_email
+}
+
+# Alarm 1: Canh bao khi Backend co loi (chi dem loi thoat ra khoi ham Lambda)
 resource "aws_cloudwatch_metric_alarm" "lambda_errors" {
   alarm_name          = "${var.project_name}-lambda-errors"
   comparison_operator = "GreaterThanOrEqualToThreshold"
@@ -147,6 +186,8 @@ resource "aws_cloudwatch_metric_alarm" "lambda_errors" {
   }
 
   treat_missing_data = "notBreaching"
+  alarm_actions      = [aws_sns_topic.alerts.arn]
+  ok_actions         = [aws_sns_topic.alerts.arn]
   tags = {
     Environment = var.environment
   }
@@ -169,8 +210,57 @@ resource "aws_cloudwatch_metric_alarm" "lambda_latency" {
   }
 
   treat_missing_data = "notBreaching"
+  alarm_actions      = [aws_sns_topic.alerts.arn]
+  ok_actions         = [aws_sns_topic.alerts.arn]
   tags = {
     Environment = var.environment
   }
 }
 
+# Alarm 3: Canh bao khi API tra loi 5xx. Backend tu bat loi roi tra 500/503 nen Alarm 1 khong thay.
+resource "aws_cloudwatch_metric_alarm" "api_5xx" {
+  alarm_name          = "${var.project_name}-api-5xx"
+  comparison_operator = "GreaterThanOrEqualToThreshold"
+  evaluation_periods  = 1
+  metric_name         = "5xx"
+  namespace           = "AWS/ApiGateway"
+  period              = 60
+  statistic           = "Sum"
+  threshold           = 1
+  alarm_description   = "Canh bao khi API tra ve tu 1 loi 5xx tro len trong 1 phut"
+
+  dimensions = {
+    ApiId = aws_apigatewayv2_api.http_api.id
+  }
+
+  treat_missing_data = "notBreaching"
+  alarm_actions      = [aws_sns_topic.alerts.arn]
+  ok_actions         = [aws_sns_topic.alerts.arn]
+  tags = {
+    Environment = var.environment
+  }
+}
+
+# Alarm 4: Canh bao khi Lambda tu choi request vi qua tai
+resource "aws_cloudwatch_metric_alarm" "lambda_throttles" {
+  alarm_name          = "${var.project_name}-lambda-throttles"
+  comparison_operator = "GreaterThanOrEqualToThreshold"
+  evaluation_periods  = 1
+  metric_name         = "Throttles"
+  namespace           = "AWS/Lambda"
+  period              = 60
+  statistic           = "Sum"
+  threshold           = 1
+  alarm_description   = "Canh bao khi Lambda tu choi tu 1 request tro len trong 1 phut vi qua tai"
+
+  dimensions = {
+    FunctionName = aws_lambda_function.backend.function_name
+  }
+
+  treat_missing_data = "notBreaching"
+  alarm_actions      = [aws_sns_topic.alerts.arn]
+  ok_actions         = [aws_sns_topic.alerts.arn]
+  tags = {
+    Environment = var.environment
+  }
+}

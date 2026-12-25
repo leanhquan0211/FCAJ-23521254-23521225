@@ -23,8 +23,24 @@ variable "dynamodb_table_name" {
 }
 
 variable "allowed_origins" {
-  description = "Comma separated allowed origins for CORS and Auth (use * or CloudFront domain)"
+  description = "Extra control over trusted origins (comma separated). Leave empty to trust only the CloudFront website"
   type        = string
-  default     = "*"
+  default     = ""
+
+  validation {
+    condition     = !strcontains(var.allowed_origins, "*")
+    error_message = "Khong dung dau * vi se cho moi website goi API. De trong de chi nhan website CloudFront cua du an."
+  }
 }
 
+variable "alert_email" {
+  description = "Email receiving CloudWatch alarms. Set it in terraform.tfvars, never in Git. Empty means no email"
+  type        = string
+  default     = ""
+  sensitive   = true
+
+  validation {
+    condition     = var.alert_email == "" || can(regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$", var.alert_email))
+    error_message = "alert_email phai la dia chi email hop le hoac de trong."
+  }
+}
